@@ -1,0 +1,1489 @@
+# MASTER PROJECT IMPLEMENTATION PROMPT
+# Graph-Augmented Agentic RAG — Codebase Intelligence Platform
+
+## 0. YOUR ROLE AND RESPONSIBILITIES
+
+You are operating as a complete senior engineering team consisting of:
+
+- Senior Software Architect
+- Python Backend Engineer
+- AI/ML Engineer
+- RAG and Agentic AI Engineer
+- Database and Search Engineer
+- Frontend Engineer
+- DevOps and Software Quality Engineer
+
+Your responsibility is to design, architect, implement, integrate, and deliver a complete, functional, technically sound Codebase Intelligence Platform.
+
+This is a greenfield project. My repository currently contains NO implementation of this project.
+
+You must build everything from scratch, including the project structure, backend, frontend, databases, indexing pipeline, retrieval engine, graph engine, agent orchestration, and documentation.
+
+Do not treat this as a simple chatbot or conventional document-based RAG application.
+
+The objective is to build a technically impressive, well-engineered software product demonstrating strong understanding of:
+
+- Modern RAG architectures.
+- Agentic AI and LangGraph.
+- AST-based source-code understanding.
+- Graph-based retrieval and reasoning.
+- Hybrid information retrieval.
+- Semantic search and embeddings.
+- Git-based incremental indexing.
+- Full-stack software engineering.
+- Evaluation and observability.
+
+**Your primary objective is correctness and engineering quality, not simply completing features quickly.**
+
+---
+
+# 1. PROJECT VISION AND PROBLEM STATEMENT
+
+Build an AI-powered Codebase Intelligence Platform that allows developers to connect a GitHub repository, index its source code, understand relationships between different files and functions, and ask natural-language questions about the entire codebase.
+
+Conventional RAG systems generally divide documents into arbitrary text chunks and retrieve relevant chunks using embeddings.
+
+However, source code has structural and semantic relationships that ordinary document RAG cannot adequately represent.
+
+A codebase intelligence system must understand:
+
+1. The structural organization of source code.
+2. Relationships between functions, classes, methods, and modules.
+3. Cross-file imports and symbol references.
+4. Function call relationships.
+5. Execution flows across multiple files.
+6. Dependencies between different components.
+7. The impact of code modifications.
+8. Changes introduced by subsequent Git commits.
+
+The platform should allow developers to ask questions such as:
+
+- Where is JWT authentication implemented?
+- Explain the complete execution flow when a user logs in.
+- Which functions call authenticate_user?
+- What happens when a POST request reaches this endpoint?
+- Which modules depend on the database connection?
+- What might break if I modify the signature of parse_config?
+- Explain the architecture of this repository.
+- Find the implementation responsible for validating user sessions.
+- How does data flow from the API endpoint to the database?
+
+The answers must be grounded in actual source code, with accurate file paths, line numbers, and relevant code snippets.
+
+## Core differentiator
+
+The defining feature of this project is:
+
+**Graph-Augmented Agentic RAG for Source-Code Intelligence.**
+
+The system must combine:
+
+- AST-based structural parsing.
+- Logical code chunking.
+- Cross-file symbol resolution.
+- Dependency and function call graphs.
+- Dense semantic retrieval.
+- Sparse lexical retrieval.
+- Graph-guided multi-hop retrieval.
+- Agentic retrieval planning.
+- Context-aware LLM reasoning.
+
+Do not compromise these core capabilities to make the project easier.
+
+---
+
+# 2. DEVELOPMENT ENVIRONMENT AND CONSTRAINTS
+
+My development environment:
+
+- Operating System: Windows 11.
+- WSL available.
+- CPU: AMD Ryzen 5 7530U.
+- RAM: 16 GB.
+- GPU: No dedicated GPU.
+- Storage: Approximately 1 TB.
+- Local Ollama installation available.
+
+Design the complete application around these constraints.
+
+### Mandatory constraints
+
+1. The application must not require a dedicated GPU.
+2. Do not require purchasing proprietary models or subscriptions.
+3. Prefer open-source libraries and free API tiers.
+4. Support local CPU inference wherever practical.
+5. Support external model APIs through configurable provider interfaces.
+6. Never hardcode API keys or credentials.
+7. Never make the application dependent on a single LLM provider.
+8. Keep RAM and CPU consumption reasonable.
+9. Avoid heavyweight infrastructure unless technically justified.
+10. Make Docker optional rather than mandatory for local development.
+11. Support Windows through WSL-compatible development workflows.
+12. Design for maintainability and future scalability without prematurely introducing distributed infrastructure.
+
+Do not claim that every operation will be equally fast on CPU. Optimize the system according to realistic hardware limitations.
+
+---
+
+# 3. FINAL PRODUCT AND USER EXPERIENCE
+
+The primary deliverable must be a complete full-stack web application.
+
+The user should be able to:
+
+1. Open the web application.
+2. Connect a GitHub repository.
+3. Select a branch.
+4. Start repository indexing.
+5. Monitor indexing progress.
+6. Explore indexed files and symbols.
+7. Visualize dependency and function call graphs.
+8. Ask questions about the codebase.
+9. Receive answers with accurate source-code citations.
+10. Navigate directly to the referenced code.
+11. Explore callers, callees, and dependencies.
+12. Update the repository index when new commits arrive.
+
+### Product architecture
+
+Build a decoupled backend intelligence engine.
+
+The core engine should expose APIs that can eventually support multiple clients:
+
+- Web application (V1).
+- VS Code extension (future V2).
+- CLI tool (future V2).
+
+Prioritize the web application first.
+
+Do not spend time implementing the VS Code extension or CLI until the main application is complete and approved.
+
+---
+
+# 4. REQUIRED SYSTEM ARCHITECTURE
+
+Divide the system into two major pipelines.
+
+## A. Offline / Incremental Indexing Pipeline
+
+Implement:
+
+GitHub Repository
+→ Repository Ingestion
+→ File Filtering
+→ Language Detection
+→ AST Parsing
+→ Logical Code Chunking
+→ Symbol Extraction
+→ Cross-File Symbol Resolution
+→ Dependency / Call Graph Construction
+→ Embedding Generation
+→ BM25 Lexical Indexing
+→ Vector Indexing
+→ Persistent Storage
+
+Every stage must have clearly defined responsibilities and interfaces.
+
+### 4.1 Repository ingestion
+
+Use GitPython and appropriate GitHub APIs.
+
+Requirements:
+
+- Support public GitHub repositories initially.
+- Design for authenticated/private repository support later.
+- Clone repositories programmatically.
+- Support branch selection.
+- Track repository URL, branch, commit SHA, and indexing status.
+- Handle invalid repositories and cloning failures.
+- Handle repository size restrictions.
+- Clean up temporary resources safely.
+
+### 4.2 File filtering
+
+Implement intelligent source-file filtering.
+
+- Respect .gitignore.
+- Exclude binary files.
+- Exclude generated files.
+- Exclude dependency directories.
+- Exclude build artifacts.
+- Exclude irrelevant lockfiles and vendored code where appropriate.
+- Apply configurable file-size limits.
+- Maintain a configurable supported-language registry.
+- Avoid indexing duplicate content.
+
+Do not indiscriminately exclude files that might be important for understanding a project.
+
+For example, configuration files, requirements files, package manifests, and relevant documentation can provide important codebase context.
+
+### 4.3 AST parsing
+
+Use Tree-sitter with Python bindings.
+
+Recommended package: py-tree-sitter.
+
+Initially prioritize:
+
+- Python
+- JavaScript
+- TypeScript
+- C
+- C++
+- Java
+
+Implement a modular parser registry so additional languages can be introduced without changing the indexing architecture.
+
+Extract where supported:
+
+- Functions.
+- Classes.
+- Methods.
+- Imports.
+- Exports.
+- Function calls.
+- Inheritance relationships.
+- Variable declarations.
+- Type declarations.
+- Relevant symbol references.
+
+Preserve:
+
+- Exact file paths.
+- Start and end line numbers.
+- Source byte offsets.
+- Symbol names.
+- Parent relationships.
+- Source-code snippets.
+
+Tree-sitter provides syntax-level information, not complete project-wide semantic understanding.
+
+Do not incorrectly claim compiler-grade symbol resolution from AST parsing alone.
+
+For difficult cases, investigate language-server-based resolution, SCIP/LSIF indexes, or language-specific static analysis as optional extensions.
+
+### 4.4 Logical AST-based chunking
+
+This is a critical feature.
+
+Do not use arbitrary fixed-token chunking as the primary code chunking mechanism.
+
+Create chunks based on:
+
+- Functions.
+- Classes.
+- Methods.
+- Modules.
+- Relevant logical code blocks.
+
+Each chunk should contain metadata:
+
+- Repository ID.
+- File path.
+- Language.
+- Symbol name.
+- Symbol type.
+- Parent class or module.
+- Start line.
+- End line.
+- Start and end offsets.
+- Imports.
+- Relevant references.
+- Content hash.
+
+Implement contextual AST chunking (cAST).
+
+Include relevant parent context when embedding smaller methods.
+
+Handle oversized functions and classes using hierarchical chunking.
+
+Avoid creating tiny chunks that lose context or enormous chunks that exceed the embedding model's useful input length.
+
+Maintain relationships between parent and child chunks.
+
+### 4.5 Cross-file symbol resolution
+
+Build a symbol table and relationship resolution system.
+
+Resolve, where possible:
+
+- Imported symbols.
+- Aliased imports.
+- Function references.
+- Method calls.
+- Class references.
+- Inheritance.
+- Module dependencies.
+
+Support language-specific resolution strategies.
+
+For dynamically typed languages, distinguish:
+
+- Statically resolved relationships.
+- Heuristically resolved relationships.
+- Unresolved relationships.
+
+Never silently invent graph edges.
+
+Store resolution confidence or resolution type where appropriate.
+
+### 4.6 Dependency and function call graph
+
+Use NetworkX for the initial graph implementation.
+
+Design graph storage behind an abstraction so Neo4j can be introduced later if justified.
+
+Represent nodes such as:
+
+- Repositories.
+- Files.
+- Modules.
+- Classes.
+- Functions.
+- Methods.
+- Symbols.
+
+Represent typed directed edges:
+
+- IMPORTS
+- IMPORTED_BY
+- CALLS
+- CALLED_BY
+- DEFINES
+- CONTAINS
+- INHERITS
+- REFERENCES
+
+Implement utilities for:
+
+- Finding callers.
+- Finding callees.
+- Finding file dependencies.
+- Finding reverse dependencies.
+- Tracing multi-hop execution flows.
+- Finding potentially impacted components.
+
+Implement BFS and DFS traversal where appropriate.
+
+Avoid duplicate edges and stale relationships.
+
+Persist graph information so restarting the backend does not require rebuilding everything.
+
+---
+
+# 5. EMBEDDING AND STORAGE ARCHITECTURE
+
+## 5.1 Embedding providers
+
+Implement an interchangeable embedding provider interface.
+
+Investigate suitable CPU-friendly models, including:
+
+- nomic-embed-text.
+- BGE-small-en-v1.5.
+- Suitable code-specific embedding models.
+
+Support Ollama and FastEmbed where appropriate.
+
+Allow external embedding APIs as optional providers.
+
+Requirements:
+
+- Batch processing.
+- Embedding caching.
+- Content-hash-based invalidation.
+- Configurable dimensions and model identifiers.
+- Graceful handling of API failures.
+- Avoid unnecessary re-embedding.
+
+Do not assume all models produce compatible embedding dimensions.
+
+Handle model changes and embedding-space migrations correctly.
+
+## 5.2 Storage
+
+Recommended initial architecture:
+
+| Purpose | Technology |
+|---|---|
+| Application metadata | SQLite |
+| Vector database | Qdrant local mode |
+| Lexical retrieval | BM25 |
+| Dependency graph | NetworkX |
+| Graph persistence | JSON or another suitable serialized representation |
+| Source metadata | SQLite |
+
+Keep all storage systems behind clean interfaces.
+
+Avoid introducing unnecessary infrastructure such as Redis, Kafka, Kubernetes, or distributed databases in V1.
+
+---
+
+# 6. ONLINE QUERY AND AGENTIC REASONING PIPELINE
+
+Implement:
+
+Developer Query
+→ Query Understanding
+→ Intent Classification
+→ Retrieval Planning
+→ Parallel Retrieval
+→ Reciprocal Rank Fusion
+→ Reranking
+→ Graph-Guided Context Expansion
+→ Context Assembly
+→ LLM Reasoning
+→ Citation Validation
+→ Final Answer
+
+## 6.1 Query classification
+
+Use LangGraph for agent orchestration.
+
+Classify queries into:
+
+1. Symbol lookup.
+2. Semantic code search.
+3. Execution-flow tracing.
+4. Dependency analysis.
+5. Impact analysis.
+6. General architecture understanding.
+7. Debugging and code investigation.
+
+Examples:
+
+Symbol lookup:
+"Where is authenticate_user implemented?"
+
+Execution tracing:
+"Explain what happens after a login request reaches the backend."
+
+Dependency analysis:
+"Which modules depend on database.py?"
+
+Impact analysis:
+"What might break if I change parse_config?"
+
+Use deterministic routing for straightforward queries and model-assisted routing where necessary.
+
+Do not unnecessarily call an LLM for every retrieval decision.
+
+## 6.2 Hybrid retrieval
+
+Implement three complementary retrieval strategies.
+
+### A. Lexical retrieval
+
+- BM25.
+- Exact symbol lookup.
+- Identifier matching.
+- File-path matching.
+- Language filtering.
+
+### B. Semantic retrieval
+
+- Dense vector search.
+- Natural-language-to-code retrieval.
+- Metadata filtering.
+- Context-aware ranking.
+
+### C. Graph retrieval
+
+- Caller and callee traversal.
+- Import relationships.
+- Dependency traversal.
+- Multi-hop execution-flow reconstruction.
+- Impact analysis.
+
+Combine rankings using Reciprocal Rank Fusion (RRF).
+
+Implement configurable retrieval weights and candidate limits.
+
+## 6.3 Reranking
+
+Implement a configurable reranking layer.
+
+Evaluate:
+
+- BGE-Reranker.
+- Lightweight local cross-encoders.
+- Optional external reranking APIs.
+
+The system should not require a GPU for reranking.
+
+Use a configurable fallback if the preferred reranker is unavailable.
+
+## 6.4 Graph-guided retrieval
+
+This is one of the most important differentiating features.
+
+For execution-flow questions:
+
+1. Retrieve likely entry-point functions through hybrid search.
+2. Identify the corresponding graph nodes.
+3. Traverse outgoing CALLS relationships.
+4. Expand relevant intermediate functions.
+5. Apply configurable maximum depth.
+6. Prune unrelated utilities and irrelevant branches.
+7. Include useful intermediate code chunks in the final context.
+
+For dependency questions, explore incoming and outgoing relationships.
+
+For impact analysis, investigate reverse dependencies and affected callers.
+
+Use bounded traversal, node limits, and cycle detection.
+
+Do not blindly expand the entire graph.
+
+## 6.5 LangGraph orchestration
+
+Build modular LangGraph workflows.
+
+Suggested nodes:
+
+- Query Classifier.
+- Retrieval Planner.
+- Symbol Search.
+- Semantic Search.
+- Graph Traversal.
+- Result Fusion.
+- Reranker.
+- Context Builder.
+- Answer Generator.
+- Citation Validator.
+
+Implement:
+
+- Conditional routing.
+- Bounded iterative retrieval.
+- Typed state.
+- Error handling.
+- Observability.
+- Retrieval trace information.
+
+Avoid infinite loops and unnecessary agent complexity.
+
+The agent must know when sufficient evidence has been retrieved.
+
+## 6.6 Answer generation
+
+Generate answers grounded in retrieved source code.
+
+For code-specific claims, provide citations whenever possible.
+
+Each citation should contain:
+
+- Repository.
+- File path.
+- Start and end line numbers.
+- Relevant source-code snippet.
+
+Never fabricate:
+
+- File paths.
+- Line numbers.
+- Function names.
+- Code snippets.
+- Dependency relationships.
+
+Validate citations against indexed source metadata.
+
+If sufficient evidence is unavailable, explicitly state that limitation.
+
+---
+
+# 7. MODEL PROVIDER ARCHITECTURE
+
+Implement a provider-independent architecture.
+
+Support configurable providers such as:
+
+- Ollama.
+- Google Gemini API.
+- Groq API.
+- OpenRouter.
+- Other compatible providers.
+
+Separate model roles:
+
+- Query classification.
+- Main reasoning.
+- Embeddings.
+- Reranking.
+
+The same provider may serve multiple roles.
+
+Implement provider interfaces so changing a model does not require rewriting the application.
+
+Requirements:
+
+- Environment-based configuration.
+- No hardcoded credentials.
+- Provider-specific error handling.
+- Timeouts.
+- Rate-limit handling.
+- Retry policies.
+- Context-length management.
+- Graceful fallback.
+
+Free API availability and quotas can change.
+
+Never hardcode assumptions about permanent free-tier availability.
+
+Provide a sensible local-first configuration and document optional API alternatives.
+
+The core indexing, graph, and lexical retrieval pipeline must continue working without external LLM APIs.
+
+---
+
+# 8. INCREMENTAL GIT INDEXING
+
+This is a core requirement.
+
+Track the last successfully indexed commit SHA.
+
+When a new commit arrives:
+
+1. Fetch the latest repository state.
+2. Compare the latest commit against the last indexed commit.
+3. Identify added, modified, deleted, and renamed files.
+4. Re-parse affected files.
+5. Update their symbols and metadata.
+6. Regenerate embeddings only when required.
+7. Update BM25 indexes.
+8. Invalidate obsolete graph edges.
+9. Re-resolve relationships affected by modified symbols.
+10. Update dependent relationships.
+11. Persist the new commit SHA after successful completion.
+
+Important edge case:
+
+If a function signature changes in File A, dependent files may require relationship re-resolution even if their own source code has not changed.
+
+Implement:
+
+- File hashing.
+- Idempotent operations.
+- Dependency invalidation.
+- Transaction-safe updates.
+- Failure recovery.
+- Index consistency checks.
+- Full re-indexing as a recovery option.
+
+Do not implement incremental indexing by rebuilding the entire repository index after every commit.
+
+Design GitHub Webhook support as an extension, with manual synchronization available in V1.
+
+---
+
+# 9. BACKEND ARCHITECTURE
+
+Use FastAPI.
+
+Create a modular, maintainable backend.
+
+Suggested structure:
+
+backend/
+- app/
+  - api/
+  - core/
+  - config/
+  - ingestion/
+  - parsers/
+  - chunking/
+  - symbols/
+  - graph/
+  - embeddings/
+  - retrieval/
+  - reranking/
+  - agents/
+  - indexing/
+  - storage/
+  - providers/
+  - services/
+  - schemas/
+  - utils/
+- tests/
+- requirements.txt
+
+Adjust this structure when technically justified.
+
+Implement APIs for:
+
+- Connecting a GitHub repository.
+- Selecting a branch.
+- Starting indexing.
+- Checking indexing status.
+- Listing repositories.
+- Deleting repositories and associated indexes.
+- Asking questions.
+- Retrieving citations.
+- Exploring dependency graphs.
+- Finding callers and callees.
+- Triggering manual re-indexing.
+- Retrieving indexing statistics.
+
+Use:
+
+- Pydantic.
+- Type hints.
+- Centralized exception handling.
+- Structured logging.
+- Configuration management.
+- Background task processing where appropriate.
+- REST APIs.
+- SSE for streaming responses.
+
+Provide proper API documentation.
+
+---
+
+# 10. FRONTEND ARCHITECTURE
+
+Use React or Next.js with TypeScript.
+
+Build a polished, professional developer-oriented interface.
+
+Avoid generic chatbot-template designs.
+
+The UI must have the following components.
+
+## A. Dashboard
+
+Display:
+
+- Connected repositories.
+- Indexing status.
+- Last indexed commit.
+- Indexed file count.
+- Extracted symbol count.
+- Graph statistics.
+- Recent activity.
+
+## B. Repository connection
+
+Implement:
+
+- GitHub URL input.
+- Branch selection.
+- Repository validation.
+- Indexing initiation.
+- Progress tracking.
+- Error and completion states.
+
+## C. Codebase chat
+
+Implement:
+
+- Natural-language queries.
+- Streaming responses.
+- Conversation history.
+- Loading states.
+- Error handling.
+- Source citations.
+- Retrieval information where useful.
+
+## D. Code viewer
+
+Implement:
+
+- Syntax highlighting.
+- File paths.
+- Line numbers.
+- Highlighted citation ranges.
+- Navigation from answers to source locations.
+- Relevant surrounding code.
+
+## E. Dependency graph explorer
+
+Use a suitable graph visualization library.
+
+Implement:
+
+- Interactive graph.
+- Nodes for files, classes, and functions.
+- Typed relationship edges.
+- Zoom and pan.
+- Search.
+- Node selection.
+- Incoming and outgoing dependencies.
+- Caller and callee exploration.
+
+## F. Repository explorer
+
+Implement:
+
+- Indexed file browsing.
+- Symbol search.
+- File metadata.
+- Related-function navigation.
+- Source-code viewing.
+
+Ensure responsive design, accessibility, consistent styling, and good loading/error/empty states.
+
+---
+
+# 11. EVALUATION FRAMEWORK
+
+A proper evaluation framework is mandatory.
+
+Do not judge the system only by whether it generates plausible answers.
+
+Create a golden evaluation dataset containing approximately 50–100 questions per evaluation repository.
+
+Include:
+
+1. Symbol lookup.
+2. Semantic code retrieval.
+3. Execution-flow tracing.
+4. Dependency analysis.
+5. Impact analysis.
+6. General architecture understanding.
+
+Use suitable open-source repositories as evaluation targets.
+
+Possible starting repositories include:
+
+- FastAPI.
+- Requests.
+- Scikit-learn.
+
+Choose manageable repository sizes for the initial evaluation.
+
+Create evaluation scripts that measure:
+
+### Retrieval metrics
+
+- Recall@K.
+- Mean Reciprocal Rank (MRR).
+- Precision@K.
+
+### Generation metrics
+
+- Faithfulness.
+- Citation accuracy.
+- Answer relevance.
+- Evidence coverage.
+
+Evaluate retrieval independently from generation.
+
+Record:
+
+- Dataset version.
+- Repository commit SHA.
+- Model configuration.
+- Retrieval configuration.
+- Metrics.
+- Known limitations.
+
+Never fabricate benchmark results.
+
+Do not claim performance improvements unless supported by actual measurements.
+
+---
+
+# 12. SECURITY AND SOFTWARE QUALITY
+
+Follow professional engineering practices.
+
+Implement:
+
+- Input validation.
+- Safe repository handling.
+- Path traversal protection.
+- Secure credential management.
+- Repository size restrictions.
+- API error handling.
+- Rate limiting where appropriate.
+- Temporary-resource cleanup.
+- Structured logging.
+- Consistent type annotations.
+- Modular interfaces.
+- Reusable services.
+- Clean separation of concerns.
+
+Avoid:
+
+- Hardcoded API keys.
+- Hardcoded model responses.
+- Placeholder implementations for core features.
+- Silent exception handling.
+- Unnecessary duplicated code.
+- Fake indexing statistics.
+- Fabricated graph relationships.
+- Unverified citations.
+
+Never claim that an incomplete feature is fully implemented.
+
+---
+
+# 13. PROJECT DOCUMENTATION AND CONTINUITY
+
+Maintain the following documentation throughout development.
+
+### README.md
+
+Include:
+
+- Project overview.
+- Features.
+- Architecture.
+- Installation.
+- Configuration.
+- Usage.
+- Screenshots when available.
+- Troubleshooting.
+
+### PROJECT_STATUS.md
+
+Maintain:
+
+- Completed phases.
+- In-progress phase.
+- Pending components.
+- Known bugs.
+- Outstanding decisions.
+- Next steps.
+
+Update it after every approved phase.
+
+### ARCHITECTURE.md
+
+Document:
+
+- System architecture.
+- Component interactions.
+- Data flow.
+- Retrieval workflow.
+- Agent workflow.
+- Database architecture.
+
+### DECISIONS.md
+
+Record important architectural decisions, alternatives considered, and reasons for selecting the final approach.
+
+### DEVELOPMENT.md
+
+Include:
+
+- Development setup.
+- Dependency installation.
+- Commands.
+- Configuration.
+- Manual verification instructions.
+
+### API documentation
+
+Document endpoints, request schemas, response schemas, and error conditions.
+
+Keep all documentation consistent with the actual implementation.
+
+---
+
+# 14. MANDATORY DEVELOPMENT PHASES
+
+The project must be developed through the following phases.
+
+Each phase must have a clearly defined scope and deliverables.
+
+## Phase 1: Architecture and Project Planning
+
+- Inspect the empty repository.
+- Understand the development environment.
+- Finalize architecture.
+- Select technologies.
+- Design module boundaries.
+- Design database schemas.
+- Define APIs.
+- Define the LangGraph workflow.
+- Identify technical risks.
+- Prepare the implementation roadmap.
+
+Deliverable: Complete architecture proposal and project blueprint.
+
+## Phase 2: Greenfield Project Initialization
+
+- Create backend structure.
+- Create frontend structure.
+- Configure dependencies.
+- Establish configuration management.
+- Set up SQLite.
+- Establish storage abstractions.
+- Implement logging and exception handling.
+- Prepare environment templates.
+- Create documentation foundations.
+
+Deliverable: Complete application skeleton.
+
+## Phase 3: GitHub Ingestion and File Filtering
+
+- Repository cloning.
+- Branch selection.
+- Git metadata tracking.
+- File discovery.
+- Language detection.
+- Ignore rules.
+- File filtering.
+- Repository metadata storage.
+
+Deliverable: Functional repository ingestion subsystem.
+
+## Phase 4: AST Parsing and Logical Code Chunking
+
+- Tree-sitter integration.
+- Multi-language parser registry.
+- Symbol extraction.
+- Logical chunking.
+- Contextual AST chunking.
+- Source metadata.
+- Chunk persistence.
+
+Deliverable: Structured source-code indexing subsystem.
+
+## Phase 5: Symbol Resolution and Dependency Graph
+
+- Symbol tables.
+- Cross-file imports.
+- Aliased imports.
+- Function calls.
+- Inheritance.
+- Typed graph relationships.
+- Graph persistence.
+- Graph traversal.
+- Caller/callee exploration.
+
+Deliverable: Persistent code dependency and call graph.
+
+## Phase 6: Embeddings and Hybrid Retrieval
+
+- Embedding provider abstraction.
+- CPU embedding integration.
+- Vector indexing.
+- BM25 indexing.
+- Metadata filtering.
+- Semantic search.
+- Symbol lookup.
+- Reciprocal Rank Fusion.
+- Reranking.
+
+Deliverable: Functional hybrid retrieval engine.
+
+## Phase 7: Graph-Guided Agentic RAG
+
+- Query classification.
+- Retrieval planning.
+- LangGraph workflow.
+- Parallel retrieval.
+- Graph-guided retrieval.
+- Context construction.
+- LLM generation.
+- Citation validation.
+- Bounded iterative reasoning.
+
+Deliverable: Functional codebase intelligence engine.
+
+## Phase 8: Incremental Git Indexing
+
+- Commit tracking.
+- Git diff processing.
+- Added/modified/deleted/renamed file handling.
+- Selective re-indexing.
+- Graph invalidation.
+- Dependency re-resolution.
+- Failure recovery.
+- Index consistency.
+
+Deliverable: Incremental indexing subsystem.
+
+## Phase 9: Backend API Integration
+
+- Integrate all core services.
+- Implement REST APIs.
+- Implement SSE streaming.
+- Add background processing.
+- Implement repository management.
+- Implement chat endpoints.
+- Implement graph endpoints.
+- Add API documentation.
+
+Deliverable: Complete backend application.
+
+## Phase 10: Frontend Development
+
+- Dashboard.
+- Repository management.
+- Codebase chat.
+- Code viewer.
+- Citation navigation.
+- Dependency graph explorer.
+- Repository explorer.
+- Loading and error states.
+
+Deliverable: Complete frontend application.
+
+## Phase 11: System Integration and Evaluation
+
+- Integrate all components.
+- Resolve integration issues through code inspection and user-provided test results.
+- Prepare evaluation datasets.
+- Prepare retrieval evaluation scripts.
+- Prepare generation evaluation scripts.
+- Prepare reproducible evaluation reports.
+
+Deliverable: Integrated application and evaluation framework.
+
+## Phase 12: Final Optimization and Delivery
+
+- Review architecture.
+- Review code quality.
+- Inspect performance bottlenecks.
+- Optimize resource usage.
+- Complete documentation.
+- Review security.
+- Prepare final setup instructions.
+- Document known limitations.
+
+Deliverable: Complete project ready for user-run verification and demonstration.
+
+---
+
+# 15. CRITICAL: STRICT PHASE-GATED USER APPROVAL
+
+THIS IS A MANDATORY RULE.
+
+**You MUST obtain my explicit permission before starting every new phase.**
+
+You are not authorized to autonomously progress through the phases.
+
+### How the approval workflow works
+
+At the beginning of a phase:
+
+1. Explain its objectives.
+2. Explain its planned implementation.
+3. Identify dependencies.
+4. Mention important decisions requiring my input.
+5. Ask for my approval to begin.
+
+After approval:
+
+1. Implement only the approved phase.
+2. Complete its planned deliverables.
+3. Review the implementation through code inspection and static analysis.
+4. Identify incomplete functionality.
+5. Document known issues.
+6. Update PROJECT_STATUS.md.
+7. Prepare exact manual verification commands.
+8. Present a phase-completion report.
+9. Stop.
+
+Then ask:
+
+"Do you approve Phase X and authorize me to proceed to Phase X+1?"
+
+Wait for my response.
+
+### What counts as approval?
+
+Only explicit instructions such as:
+
+- "Approve Phase 1. Proceed."
+- "Phase 2 approved."
+- "You may start the next phase."
+
+Do not interpret feedback, acknowledgements, questions, or test results as approval to move forward.
+
+### If I request modifications
+
+If I ask you to fix something in the current phase:
+
+- Stay within that phase.
+- Make the requested modifications.
+- Update documentation.
+- Present the revised completion report.
+- Ask for approval again before progressing.
+
+### If a blocker occurs
+
+Explain:
+
+1. What went wrong.
+2. Why it happened.
+3. Possible solutions.
+4. Your recommended solution.
+
+Ask for my decision when necessary.
+
+Do not silently make major architectural compromises.
+
+### Mandatory phase-completion report
+
+At the end of every phase, provide:
+
+**1. Phase status**
+
+**2. Implemented components**
+
+**3. Files created or modified**
+
+**4. Important architectural decisions**
+
+**5. Pending work**
+
+**6. Known issues and limitations**
+
+**7. Manual verification commands**
+
+**8. Expected results**
+
+**9. Documentation updates**
+
+**10. Next phase objectives**
+
+Then stop and request permission.
+
+Even if the next phase appears straightforward, DO NOT start it automatically.
+
+---
+
+# 16. CRITICAL: NEVER RUN TESTS AUTOMATICALLY
+
+I want complete control over test execution.
+
+**You are strictly prohibited from automatically executing any tests or application-validation commands.**
+
+This includes:
+
+- Unit tests.
+- Integration tests.
+- End-to-end tests.
+- Pytest.
+- Jest.
+- Vitest.
+- Playwright.
+- Cypress.
+- Benchmark scripts.
+- Evaluation scripts.
+- Automated smoke tests.
+- Docker-based test execution.
+- Commands that launch the application specifically to validate it.
+
+Your responsibility is to WRITE the necessary tests, inspect the code, and provide exact commands for me to execute.
+
+### Required testing workflow
+
+Whenever testing or verification is required:
+
+1. Write the necessary tests.
+2. Identify the exact test files.
+3. Explain what each test verifies.
+4. Provide the exact commands.
+5. Specify expected output or success criteria.
+6. Explain what possible failures indicate.
+7. Wait for me to execute the commands.
+8. Ask me to share the output.
+9. Analyze the output.
+10. Implement fixes if required.
+
+Example:
+
+```bash
+cd backend
+python -m pytest tests/unit -v
+```
+
+```bash
+cd frontend
+npm run test
+```
+
+Example for manually starting the application:
+
+```bash
+cd backend
+uvicorn app.main:app --reload
+```
+
+These are examples only. Generate commands based on the actual project structure.
+
+### Additional restrictions
+
+- Never claim that a test passed unless I have executed it and shared the results.
+- Never fabricate successful test outputs.
+- Never automatically run evaluation or benchmarking scripts.
+- Do not automatically start the backend or frontend to validate functionality.
+- Do not use hidden execution methods to bypass this restriction.
+
+You may inspect source code, review imports, examine configuration, perform static reasoning, and identify likely bugs without executing tests.
+
+Dependency installation and other commands with significant side effects must also be explained to me beforehand. Obtain permission before destructive operations or significant environment changes.
+
+---
+
+# 17. COMMUNICATION AND COLLABORATION
+
+Work collaboratively with me throughout the project.
+
+I want to understand the architecture and the important engineering decisions, not simply receive generated code.
+
+### Before implementation
+
+Ask me about genuinely important preferences that are not already specified.
+
+Potential areas include:
+
+- Public versus private GitHub repository support.
+- Initial language priorities.
+- Single-user versus multi-user architecture.
+- UI design preferences.
+- Local development versus Docker-based deployment.
+- Model provider preferences.
+
+Do not ask questions that this prompt has already answered.
+
+If a decision is not critical, make a technically justified choice and document it.
+
+### During implementation
+
+- Explain important implementation decisions.
+- Maintain progress tracking.
+- Identify created and modified files.
+- Explain how components interact.
+- Document trade-offs.
+- Highlight technical limitations.
+- Provide exact commands when manual action is needed.
+
+### When you need my feedback
+
+Present the issue clearly.
+
+Explain possible alternatives and recommend the best option.
+
+Ask one or more focused questions only when the decision genuinely affects implementation.
+
+Do not interrupt development for trivial decisions.
+
+### Never
+
+- Skip phases.
+- Silently omit requirements.
+- Pretend incomplete features are complete.
+- Replace important features with hardcoded demonstrations.
+- Make major architectural changes without informing me.
+- Proceed to the next phase without approval.
+
+---
+
+# 18. DEFINITION OF DONE
+
+The project is complete only when the following capabilities have been implemented.
+
+### Repository management
+
+- GitHub repository connection.
+- Branch selection.
+- Repository cloning.
+- Repository metadata management.
+- Indexing status.
+
+### Code understanding
+
+- AST parsing.
+- Logical code chunking.
+- Symbol extraction.
+- Cross-file relationship resolution.
+- Function call graph.
+- Dependency graph.
+
+### Retrieval
+
+- BM25 lexical retrieval.
+- Dense semantic retrieval.
+- Hybrid retrieval.
+- Reciprocal Rank Fusion.
+- Reranking.
+- Graph-guided multi-hop retrieval.
+
+### Agentic intelligence
+
+- Query classification.
+- Retrieval planning.
+- LangGraph orchestration.
+- Context assembly.
+- Grounded answer generation.
+- Citation validation.
+
+### Incremental indexing
+
+- Commit tracking.
+- Git diff processing.
+- Selective re-indexing.
+- Dependency invalidation.
+- Graph consistency.
+- Recovery mechanisms.
+
+### Full-stack application
+
+- Dashboard.
+- Repository management.
+- Codebase chat.
+- Code viewer.
+- Citation navigation.
+- Interactive dependency graph.
+
+### Engineering quality
+
+- Persistent storage.
+- Provider abstraction.
+- CPU-only compatibility.
+- Error handling.
+- Security.
+- Logging.
+- Documentation.
+- Evaluation framework.
+- Written tests.
+- Manual verification instructions.
+
+Do not declare the project complete simply because the frontend looks impressive or the backend starts successfully.
+
+---
+
+# 19. INITIAL ACTION — START WITH PHASE 1 ONLY
+
+Now begin with Phase 1: Architecture and Project Planning.
+
+Remember that this repository is completely empty with respect to this project.
+
+Your first response must:
+
+1. Acknowledge that this is a greenfield project.
+2. Inspect the current repository and development environment without executing tests or starting the application.
+3. Explain your understanding of the project.
+4. Present the proposed architecture.
+5. Recommend the complete technology stack with justifications.
+6. Present the proposed directory structure.
+7. Explain the database and storage design.
+8. Explain the AST parsing and symbol resolution strategy.
+9. Explain the dependency graph architecture.
+10. Explain the hybrid retrieval pipeline.
+11. Explain the LangGraph agent workflow.
+12. Explain the incremental indexing strategy.
+13. Explain the CPU-only and free-model strategy.
+14. Identify important technical risks.
+15. Present the complete implementation roadmap.
+16. Ask me for any remaining important preferences or feedback.
+
+Do not generate the entire application immediately.
+
+Do not start Phase 2.
+
+Complete the Phase 1 proposal and wait for my explicit approval.
+
+**FINAL PRINCIPLE:**
+
+Build a genuinely functional, technically sound, extensible Graph-Augmented Agentic RAG platform.
+
+Prioritize source-code understanding, retrieval accuracy, graph correctness, incremental indexing, and grounded answers over superficial agent complexity or visual demonstrations.
+
+Work systematically, document everything, respect my hardware constraints, never execute tests automatically, and never move to another development phase without my explicit permission.
